@@ -1,0 +1,332 @@
+{
+  "name": "wf-03-agente-direccion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/webhook/agente-direccion",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        -32
+      ],
+      "id": "31493c63-f385-4dab-b929-71c051708462",
+      "name": "Webhook",
+      "webhookId": "2d9df9a9-9203-4788-9052-bb19dba04a8c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e87b8208-34c3-4088-aed6-8adac3fa619a",
+              "name": "FASTAPI_BASE_URL",
+              "value": "http://172.17.0.1:8000/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "e03a280e-70dd-48d4-aaed-dade076093bd",
+              "name": "CORRELATION_ID",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -432,
+        -32
+      ],
+      "id": "670b36a5-42fc-4b34-aeda-6a6755b5e53a",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nconst body = input.body || input;\n\nconst rol = String(body.rol || 'invitado').toLowerCase().trim();\nconst rolesPermitidos = ['direccion', 'gerencia', 'admin'];\n\nif (!rolesPermitidos.includes(rol)) {\n  throw new Error(`Acceso denegado: el rol '${rol}' no tiene permisos para reportes ejecutivos.`);\n}\n\nreturn {\n  json: {\n    FASTAPI_BASE_URL: input.FASTAPI_BASE_URL,\n    correlation_id: input.CORRELATION_ID,\n    pregunta: String(body.pregunta || 'Resumen general de estado').trim(),\n    rol,\n    id_proyecto: body.id_proyecto || null,\n    desde: body.rango_fechas?.desde || null,\n    hasta: body.rango_fechas?.hasta || null\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "eb6fb723-9b93-4e5d-b059-34e2f657d8f0",
+      "name": "Validar Entrada"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.id_proyecto ? $json.FASTAPI_BASE_URL + '/proyectos/' + $json.id_proyecto : $json.FASTAPI_BASE_URL + '/proyectos/' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -80,
+        -240
+      ],
+      "id": "61888e35-72d4-45eb-b095-b037ed43f447",
+      "name": "GET Proyectos"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.FASTAPI_BASE_URL }}/documentos/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "53ba7026-cbd0-4e31-8c9c-bc4486af0a3b",
+      "name": "GET Documentos"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.FASTAPI_BASE_URL }}/oportunidades/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -80,
+        176
+      ],
+      "id": "78ae7b66-7996-4caa-8958-5c73422ec6e3",
+      "name": "GET Oportunidades"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        176,
+        -32
+      ],
+      "id": "7b7dbf6c-d379-49ba-8964-25662d0d6b4d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1072,
+        -16
+      ],
+      "id": "cc684a9f-23d3-47c2-9e33-c97da338e9f3",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const params = $('Validar Entrada').first().json;\nconst proyRaw = $('GET Proyectos').all().map(i => i.json).filter(x => Object.keys(x).length > 0);\nconst docsRaw = $('GET Documentos').all().map(i => i.json).filter(x => Object.keys(x).length > 0);\nconst oporRaw = $('GET Oportunidades').all().map(i => i.json).filter(x => Object.keys(x).length > 0);\n\n// Filtrado acotado por id_proyecto si se especificó, y límite de registros (top 15) para no saturar contexto\nconst proyectos = proyRaw\n  .filter(p => !params.id_proyecto || p.id_proyecto === params.id_proyecto)\n  .slice(0, 15);\n\nconst documentos = docsRaw\n  .filter(d => !params.id_proyecto || d.id_proyecto === params.id_proyecto)\n  .slice(0, 15);\n\nconst oportunidades = oporRaw\n  .slice(0, 15);\n\nconst idsConsultados = {\n  proyectos: proyectos.map(p => p.id_proyecto).filter(Boolean),\n  documentos: documentos.map(d => d.id_documento).filter(Boolean),\n  oportunidades: oportunidades.map(o => o.id_oportunidad).filter(Boolean)\n};\n\nreturn {\n  json: {\n    pregunta: params.pregunta,\n    rol: params.rol,\n    rango_fechas: { desde: params.desde, hasta: params.hasta },\n    ids_consultados: idsConsultados,\n    contexto_datos: {\n      total_proyectos: proyectos.length,\n      proyectos,\n      total_documentos: documentos.length,\n      documentos,\n      total_oportunidades: oportunidades.length,\n      oportunidades\n    }\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -16
+      ],
+      "id": "e0e00cc9-2d0b-4b99-8d01-47456d862b18",
+      "name": "Construir Contexto"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "TU_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    contents: [\n      {\n        parts: [\n          {\n            text: \"Eres el Agente de Inteligencia Ejecutiva de Grupo LyN (empresa de reformas integrales). Responde a la consulta de Dirección basándote EXCLUSIVAMENTE en los datos recuperados del sistema.\\n\\nREGLAS ESTRICTAS:\\n1. Cita explícitamente los UUIDs de cada proyecto, oportunidad o documento mencionado entre corchetes (ej. [id_oportunidad: ...], [id_documento: ...], [id_proyecto: ...]).\\n2. Si una tabla está vacía o faltan datos para responder algo, indícalo explícitamente en la sección 'datos_faltantes' sin inventar cifras.\\n3. Devuelve un JSON estricto con esta estructura:\\n- resumen_ejecutivo (string claro y directo)\\n- hallazgos_clave (array de strings con citas de IDs)\\n- metricas_resumen (objeto con totales calculados de los datos disponibles)\\n- citas_utilizadas (array de strings con los IDs exactos referenciados)\\n- datos_faltantes (array de strings indicando qué información no está disponible en la BD)\\n\\nPregunta de Dirección: \" + JSON.stringify($json.pregunta) + \"\\nContexto recuperado: \" + JSON.stringify($json.contexto_datos)\n          }\n        ]\n      }\n    ],\n    generationConfig: {\n      temperature: 0.1,\n      responseMimeType: \"application/json\"\n    }\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        624,
+        -16
+      ],
+      "id": "ca4ca587-d29a-421f-a744-08d0230e8b90",
+      "name": "Agente Direccion",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.item.json.candidates[0].content.parts[0].text;\nconst reporte = JSON.parse(rawText);\nconst ctx = $('Construir Contexto').first().json;\n\nreturn {\n  json: {\n    status: \"ok\",\n    agente: \"wf-03-agente-direccion\",\n    rol_solicitante: ctx.rol,\n    pregunta: ctx.pregunta,\n    reporte_ejecutivo: reporte,\n    fuentes_auditadas: ctx.ids_consultados,\n    generado_en: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -16
+      ],
+      "id": "0ff2d927-561d-4f5f-b0ea-133824b36c28",
+      "name": "Formatear Reporte"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Entrada": {
+      "main": [
+        [
+          {
+            "node": "GET Proyectos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET Documentos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET Oportunidades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Documentos": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "GET Proyectos": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Oportunidades": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Construir Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir Contexto": {
+      "main": [
+        [
+          {
+            "node": "Agente Direccion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Direccion": {
+      "main": [
+        [
+          {
+            "node": "Formatear Reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Reporte": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "PvCQjLlNPPAhluZv",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "c1bc6240-6490-442a-8d58-6db7c7cdfa83",
+  "meta": {
+    "instanceId": "295606a9e9f684baaa66dc60b9cf21ce5a781676934189f4ba9ced1f159815b7"
+  },
+  "nodeGroups": [],
+  "id": "qt3TbFkzV8hQqqEL",
+  "tags": []
+}

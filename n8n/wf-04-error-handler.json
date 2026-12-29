@@ -1,0 +1,337 @@
+{
+  "name": "wf-04-error-handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -224
+      ],
+      "id": "2fa6c87d-87bc-458f-a350-d683d10e6a7c",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const baseUrl = $('Config').first().json.FASTAPI_BASE_URL;\nconst umbralMin = $('Config').first().json.UMBRAL_MINUTOS_ZOMBI;\n\nconst err = $input.item.json;\nconst exec = err.execution || {};\nconst workflowName = err.workflow?.name || 'desconocido';\nconst errorMsg = String(exec.error?.message || 'Error inesperado en ejecución');\nconst httpStatus = Number(exec.error?.httpCode || 0);\n\n// Nunca reintentar errores de validación (422) o petición inválida (400)\nconst esErrorCliente = [400, 401, 403, 404, 422].includes(httpStatus) || errorMsg.includes('422');\nconst esReintentable = !esErrorCliente && (\n  [429, 500, 502, 503, 504].includes(httpStatus) ||\n  /timeout|ECONNREFUSED|ETIMEDOUT|Service unavailable/i.test(errorMsg)\n);\n\nreturn {\n  json: {\n    FASTAPI_BASE_URL: baseUrl,\n    umbral_minutos_zombi: umbralMin,\n    workflow_fallido: workflowName,\n    execution_id_n8n: exec.id || 'N/A',\n    nodo_fallido: exec.lastNodeExecuted || 'N/A',\n    http_status: httpStatus,\n    es_reintentable: esReintentable,\n    estado_solicitud_destino: esReintentable ? 'pendiente_reintento' : 'error_definitivo',\n    mensaje_error: `[${workflowName} -> ${exec.lastNodeExecuted}] ${errorMsg}`.slice(0, 500),\n    timestamp: new Date().toISOString()\n  }\n};\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -208
+      ],
+      "id": "03954bed-2777-4e5e-bfb7-50bc7f83b364",
+      "name": "Clasificar Error"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.FASTAPI_BASE_URL }}/procesamientos/solicitudes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"evento_externo_id\": \"err-{{ $json.execution_id_n8n }}-{{ Date.now() }}\",\n  \"tipo_evento\": \"error_handler_{{ $json.workflow_fallido }}\",\n  \"origen\": \"wf-04-error-handler\",\n  \"estado\": \"{{ $json.estado_solicitud_destino }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        336,
+        -224
+      ],
+      "id": "8dbf1869-9e3e-44e1-ae31-e4b70596d178",
+      "name": "Auditar Fallo en Solicitudes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e87b8208-34c3-4088-aed6-8adac3fa619a",
+              "name": "FASTAPI_BASE_URL",
+              "value": "http://172.17.0.1:8000/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "e03a280e-70dd-48d4-aaed-dade076093bd",
+              "name": "FASTAPI_HEALTH_URL",
+              "value": "http://172.17.0.1:8000",
+              "type": "string"
+            },
+            {
+              "id": "c49a794c-a5e0-49ed-a9df-202812b16e00",
+              "name": "UMBRAL_MINUTOS_ZOMBI",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -272,
+        -48
+      ],
+      "id": "6e1600fd-c241-4db4-a936-f73ed51551e0",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -512,
+        80
+      ],
+      "id": "11ef90ae-4fb7-49fe-ba6d-130f229059db",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.FASTAPI_HEALTH_URL }}/health",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        144
+      ],
+      "id": "05a3271c-c7da-4f4f-8d2f-42f0bd400f4e",
+      "name": "Check Health FastAPI"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dcda477f-6248-41d2-b3c6-d3958b9979c6",
+              "leftValue": "={{ $json.execution }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "08a9d185-ff04-42b1-915e-980f01e5f160",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.FASTAPI_BASE_URL }}/procesamientos/ejecuciones",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        144
+      ],
+      "id": "45e4e224-bbf6-4100-a199-a55158188bbe",
+      "name": "Listar Ejecuciones"
+    },
+    {
+      "parameters": {
+        "jsCode": "const baseUrl = $('Config').first().json.FASTAPI_BASE_URL;\nconst umbralMin = $('Config').first().json.UMBRAL_MINUTOS_ZOMBI;\n\nconst ahora = Date.now();\nconst UMBRAL_MS = 5 * 60 * 1000; // 5 minutos\nconst items = $input.all().map(i => i.json);\n\nconst atascadas = items.filter(ej => {\n  if (ej.estado !== 'running') return false;\n  const inicio = new Date(ej.fecha_inicio).getTime();\n  return (ahora - inicio) > UMBRAL_MS;\n});\n\nreturn atascadas.map(ej => ({\n  json: {\n    FASTAPI_BASE_URL: \"http://docker.internal\",\n    id_ejecucion: ej.id_ejecucion,\n    id_solicitud: ej.id_solicitud,\n    numero_intento: (ej.numero_intento || 1) + 1\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        144
+      ],
+      "id": "f9fbacbf-c7c1-40b0-9135-783316252f38",
+      "name": "Detectar Ejecuciones Zombi"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.FASTAPI_BASE_URL }}/procesamientos/ejecuciones/{{ $json.id_ejecucion }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"estado\": \"failed\",\n  \"mensaje_error\": \"Watchdog WF-04: Ejecución interrumpida (superó umbral en estado running)\",\n  \"fecha_fin\": \"{{ new Date().toISOString() }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        144
+      ],
+      "id": "374be5fd-b3bf-4e49-bd77-3fd3185359d0",
+      "name": "Marcar Ejecucion Timeout"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.FASTAPI_BASE_URL }}/procesamientos/solicitudes/{{ $('Detectar Ejecuciones Zombi').first().json.id_solicitud }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"estado\": \"pendiente_reintento\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        144
+      ],
+      "id": "24d88633-caaa-4b36-9835-e5c1f0ce5385",
+      "name": "Reencolar Solicitud"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar Error": {
+      "main": [
+        [
+          {
+            "node": "Auditar Fallo en Solicitudes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Clasificar Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Health FastAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Health FastAPI": {
+      "main": [
+        [
+          {
+            "node": "Listar Ejecuciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Ejecuciones": {
+      "main": [
+        [
+          {
+            "node": "Detectar Ejecuciones Zombi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detectar Ejecuciones Zombi": {
+      "main": [
+        [
+          {
+            "node": "Marcar Ejecucion Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Ejecucion Timeout": {
+      "main": [
+        [
+          {
+            "node": "Reencolar Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3ef1e7cc-82c1-49b3-bafa-c15405466068",
+  "meta": {
+    "instanceId": "295606a9e9f684baaa66dc60b9cf21ce5a781676934189f4ba9ced1f159815b7"
+  },
+  "nodeGroups": [],
+  "id": "PvCQjLlNPPAhluZv",
+  "tags": []
+}

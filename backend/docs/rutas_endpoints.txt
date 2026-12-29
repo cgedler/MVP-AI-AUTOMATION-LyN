@@ -1,0 +1,50 @@
+Rutas de endpoints del backend
+Prefijo base: /api/v1
+
+Sistema
+GET /health
+
+Contactos, Prospectos y Clientes
+POST /api/v1/contactos/
+GET /api/v1/contactos/
+GET /api/v1/contactos/{id_contacto}
+PATCH /api/v1/contactos/{id_contacto}
+POST /api/v1/contactos/prospectos
+POST /api/v1/contactos/clientes
+POST /api/v1/contactos/interacciones
+
+Documentos y Extraccion
+POST /api/v1/documentos/
+GET /api/v1/documentos/
+GET /api/v1/documentos/{id_documento}
+PATCH /api/v1/documentos/{id_documento}
+DELETE /api/v1/documentos/{id_documento}
+POST /api/v1/documentos/datos
+
+Oportunidades y Notificaciones
+POST /api/v1/oportunidades/evaluar
+POST /api/v1/oportunidades/
+GET /api/v1/oportunidades/
+GET /api/v1/oportunidades/{id_oportunidad}
+PATCH /api/v1/oportunidades/{id_oportunidad}
+POST /api/v1/oportunidades/{id_oportunidad}/clasificar
+POST /api/v1/oportunidades/notificaciones
+POST /api/v1/oportunidades/{id_oportunidad}/notificaciones/automatica
+
+Procesamiento y Ejecuciones
+POST /api/v1/procesamientos/solicitudes
+GET /api/v1/procesamientos/solicitudes/{id_solicitud}
+GET /api/v1/procesamientos/solicitudes
+PATCH /api/v1/procesamientos/solicitudes/{id_solicitud}
+POST /api/v1/procesamientos/ejecuciones
+GET /api/v1/procesamientos/ejecuciones
+PATCH /api/v1/procesamientos/ejecuciones/{id_ejecucion}
+
+Proyectos y Tareas
+POST /api/v1/proyectos/
+GET /api/v1/proyectos/
+GET /api/v1/proyectos/{id_proyecto}
+PATCH /api/v1/proyectos/{id_proyecto}
+DELETE /api/v1/proyectos/{id_proyecto}
+POST /api/v1/proyectos/tareas
+PATCH /api/v1/proyectos/tareas/{id_tarea}

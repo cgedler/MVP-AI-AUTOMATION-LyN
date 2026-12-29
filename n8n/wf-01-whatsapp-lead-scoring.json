@@ -1,0 +1,509 @@
+{
+  "name": "wf-01-whatsapp-lead-scoring",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/webhook/wa-reforma",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -464
+      ],
+      "id": "36ff525b-d02b-412f-8684-39a47ea04114",
+      "name": "Webhook",
+      "webhookId": "dd9b5e39-b8e7-4e9d-b0c3-5bb72c2ac6de"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.FASTAPI_BASE_URL }}/contactos/prospectos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id_contacto\": \"{{ $json.id_contacto }}\",\n  \"estado\": \"NUEVO\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        -144
+      ],
+      "id": "00606b84-0b40-4cf1-ba16-58b63cf7acd2",
+      "name": "Registrar Prospecto",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Code').item.json.FASTAPI_BASE_URL }}/contactos/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        32
+      ],
+      "id": "c7e07f10-1d90-436e-9b40-9af2f04170c3",
+      "name": "Buscar Prospecto"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 1. Extraer datos de entrada \nconst input = $input.item.json;\nconst payload = input.body || input;\n\n// 2. Normalizar campos\nconst message_id = String(payload.message_id || '').trim();\nconst nombre = String(payload.name || 'Sin nombre').trim();\nconst texto = String(payload.message || '').trim();\nconst telefono = String(payload.phone || '').trim().replace(/[^\\d+]/g, '');\n\n// 3. Llave de duplicación y correlation_id desde el nodo Set\nconst dedup_key = `wa:${message_id}`;\nconst correlation_id = input.CORRELATION_ID || `corr-${Date.now()}`;\n\n// 4. Retornar todo junto (incluyendo FASTAPI_BASE_URL)\nreturn {\n  json: {\n    FASTAPI_BASE_URL: input.FASTAPI_BASE_URL,\n    correlation_id,\n    dedup_key,\n    message_id,\n    telefono,\n    nombre,\n    texto,\n    canal: 'whatsapp',\n    tipo_solicitud: 'reforma_integral',\n    received_at: new Date().toISOString()\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -432
+      ],
+      "id": "08bf566d-5e4d-44f1-857e-990795d0b53d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Code').first().json.FASTAPI_BASE_URL }}/contactos/interacciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $('Code').first().json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    id_contacto: $json.id_contacto || ($input.all().filter(function(i) { return i.json.telefono === $('Code').first().json.telefono; })[0] || { json: {} }).json.id_contacto,\n    canal: \"whatsapp\",\n    mensaje: $('Code').first().json.texto,\n    referencia_externa: $('Code').first().json.dedup_key\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        -208
+      ],
+      "id": "e714efac-7075-47d7-9a8d-6a4595bda2a0",
+      "name": "Guardar interacción"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "TU_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Eres un analista de reformas integrales. Analiza el mensaje del cliente y devuelve un JSON estricto con estas claves exactas:\\n- tipo_reforma (string: 'Reforma Integral', 'Reforma Parcial' o null)\\n- presupuesto_estimado (number: si el cliente da un monto úsalo; si menciona metros cuadrados y es reforma integral estima a razón de 600 por m2; si no hay datos devuelve null)\\n- descripcion (string de más de 35 caracteres resumiendo el proyecto; si detectas prisa incluye explícitamente la palabra 'urgente', y si es todo el inmueble incluye 'reforma integral')\\n\\nMensaje del cliente: \\\"{{ $('Code').first().json.texto }}\\\"\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"temperature\": 0.1,\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        -208
+      ],
+      "id": "b5f25c3f-9da2-448b-a6bc-222b03c6cbd9",
+      "name": "Analizar Lead",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.item.json.candidates[0].content.parts[0].text;\nconst analisis = JSON.parse(rawText);\n\nconst contactoId = $('Registrar Prospecto').first()?.json?.id_contacto \n                || $('Buscar Prospecto').first()?.json?.id_contacto \n                || $('Buscar Prospecto').first()?.json[0]?.id_contacto;\n\nconst datosBase = $('Code').first().json;\n\nreturn {\n  json: {\n    FASTAPI_BASE_URL: datosBase.FASTAPI_BASE_URL,\n    correlation_id: datosBase.correlation_id,\n    id_contacto: contactoId,\n    nombre: datosBase.nombre,\n    telefono: datosBase.telefono,\n    // Campos exactos para EvaluacionOportunidad:\n    presupuesto_estimado: analisis.presupuesto_estimado,\n    tipo_reforma: analisis.tipo_reforma,\n    descripcion: analisis.descripcion || datosBase.texto\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        -208
+      ],
+      "id": "ed863062-504d-40a5-b56b-0aec4db75439",
+      "name": "Parsear IA"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.FASTAPI_BASE_URL }}/oportunidades/evaluar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"presupuesto_estimado\": {{ $json.presupuesto_estimado === null ? 'null' : $json.presupuesto_estimado }},\n  \"tipo_reforma\": {{ $json.tipo_reforma ? '\"' + $json.tipo_reforma + '\"' : 'null' }},\n  \"descripcion\": \"{{ $json.descripcion }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        -208
+      ],
+      "id": "7efa84d8-6901-4f40-bec5-f3b1b260289c",
+      "name": "Evaluar Oportunidad"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Parsear IA').first().json.FASTAPI_BASE_URL }}/oportunidades/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "{ $('Parsear IA').first().json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id_contacto\": \"{{ $('Parsear IA').first().json.id_contacto }}\",\n  \"id_solicitud\": null,\n  \"descripcion\": \"{{ $('Parsear IA').first().json.descripcion }}\",\n  \"tipo_reforma\": {{ $('Parsear IA').first().json.tipo_reforma ? '\"' + $('Parsear IA').first().json.tipo_reforma + '\"' : 'null' }},\n  \"presupuesto_estimado\": {{ $('Parsear IA').first().json.presupuesto_estimado === null ? 'null' : $('Parsear IA').first().json.presupuesto_estimado }},\n  \"puntuacion\": {{ $json.puntuacion }},\n  \"prioridad\": \"{{ $json.prioridad }}\",\n  \"estado\": \"{{ $json.estado }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        -208
+      ],
+      "id": "23d0d205-8f3f-46a4-8ec6-2a28d77540da",
+      "name": "Crear Oportunidad"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "762f1d8e-0db4-4b86-a7c6-e6d0f7d44134",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "CALIFICADA",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        -208
+      ],
+      "id": "6cbcce8f-fd02-45cf-becf-7209a2039032",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Parsear IA').first().json.FASTAPI_BASE_URL }}/oportunidades/{{ $json.id_oportunidad }}/notificaciones/automatica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $('Parsear IA').first().json.correlation_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"canal\": \"whatsapp\",\n  \"destinatario\": \"ventas@empresa.com\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1904,
+        -400
+      ],
+      "id": "45192ed3-f922-44e9-9a45-a0c983e1e349",
+      "name": "Notificar Ventas"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"correlation_id\": \"{{ $('Parsear IA').first().json.correlation_id }}\",\n  \"id_contacto\": \"{{ $('Parsear IA').first().json.id_contacto }}\",\n  \"id_oportunidad\": \"{{ $('Crear Oportunidad').first().json.id_oportunidad }}\",\n  \"puntuacion\": {{ $('Crear Oportunidad').first().json.puntuacion }},\n  \"prioridad\": \"{{ $('Crear Oportunidad').first().json.prioridad }}\",\n  \"estado\": \"{{ $('Crear Oportunidad').first().json.estado }}\",\n  \"notificacion_enviada\": {{ $('Crear Oportunidad').first().json.estado === 'CALIFICADA' }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2112,
+        -224
+      ],
+      "id": "92ab7247-77bb-45ed-a4d2-19a73b6ff476",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.FASTAPI_BASE_URL }}/contactos/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"nombre\": \"{{ $json.nombre }}\",\n  \"telefono\": \"{{ $json.telefono }}\",\n  \"origen\": \"whatsapp\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        64,
+        -128
+      ],
+      "id": "5aa1b895-6bd4-418d-91d8-3a9f55ef4a5b",
+      "name": "Crear Contacto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "877b6a6d-ee94-4f62-8b17-689c4c43e831",
+              "name": "FASTAPI_BASE_URL",
+              "value": "http://172.17.0.1:8000/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "b6d4021e-8cbd-4939-8c5a-d77f58a35ee8",
+              "name": "CORRELATION_ID",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -128,
+        -464
+      ],
+      "id": "f1ee731d-34ae-4195-99fa-0859be241929",
+      "name": "Config"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Prospecto": {
+      "main": [
+        [
+          {
+            "node": "Guardar interacción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Prospecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Crear Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Prospecto": {
+      "main": [
+        [
+          {
+            "node": "Guardar interacción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar interacción": {
+      "main": [
+        [
+          {
+            "node": "Analizar Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analizar Lead": {
+      "main": [
+        [
+          {
+            "node": "Parsear IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear IA": {
+      "main": [
+        [
+          {
+            "node": "Evaluar Oportunidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar Oportunidad": {
+      "main": [
+        [
+          {
+            "node": "Crear Oportunidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Oportunidad": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Notificar Ventas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar Ventas": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Contacto": {
+      "main": [
+        [
+          {
+            "node": "Registrar Prospecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "PvCQjLlNPPAhluZv",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9a8945ef-930e-49e0-8382-32ce238f1a70",
+  "meta": {
+    "instanceId": "295606a9e9f684baaa66dc60b9cf21ce5a781676934189f4ba9ced1f159815b7"
+  },
+  "nodeGroups": [],
+  "id": "r2fdLtWNt81djbjm",
+  "tags": []
+}

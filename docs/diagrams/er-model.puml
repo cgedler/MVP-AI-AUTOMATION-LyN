@@ -1,0 +1,155 @@
+@startuml
+
+title AI Automation LyN - Modelo Entidad Relacion
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+entity "Contacto" as Contacto {
+    * id_contacto : UUID <<PK>>
+    --
+    nombre : VARCHAR
+    telefono : VARCHAR
+    email : VARCHAR
+    fecha_registro : TIMESTAMP
+}
+
+entity "Prospecto" as Prospecto {
+    * id_prospecto : UUID <<PK>>
+    --
+    id_contacto : UUID <<FK, UNIQUE>>
+    fecha_alta : TIMESTAMP
+    estado : VARCHAR
+}
+
+entity "Cliente" as Cliente {
+    * id_cliente : UUID <<PK>>
+    --
+    id_contacto : UUID <<FK, UNIQUE>>
+    fecha_alta : TIMESTAMP
+    estado : VARCHAR
+}
+
+entity "OportunidadComercial" as Oportunidad {
+    * id_oportunidad : UUID <<PK>>
+    --
+    id_contacto : UUID <<FK>>
+    id_solicitud : UUID <<FK, UNIQUE>>
+    descripcion : TEXT
+    tipo_reforma : VARCHAR
+    presupuesto_estimado : DECIMAL
+    puntuacion : INTEGER
+    prioridad : VARCHAR
+    estado : VARCHAR
+    fecha_creacion : TIMESTAMP
+}
+
+entity "Interaccion" as Interaccion {
+    * id_interaccion : UUID <<PK>>
+    --
+    id_contacto : UUID <<FK>>
+    canal : VARCHAR
+    mensaje : TEXT
+    fecha : TIMESTAMP
+}
+
+entity "Proyecto" as Proyecto {
+    * id_proyecto : UUID <<PK>>
+    --
+    id_cliente : UUID <<FK>>
+    id_oportunidad : UUID <<FK, UNIQUE>>
+    nombre : VARCHAR
+    descripcion : TEXT
+    estado : VARCHAR
+    fecha_inicio : DATE
+    fecha_fin : DATE
+}
+
+entity "TareaProyecto" as Tarea {
+    * id_tarea : UUID <<PK>>
+    --
+    id_proyecto : UUID <<FK>>
+    titulo : VARCHAR
+    descripcion : TEXT
+    estado : VARCHAR
+    fecha_limite : DATE
+}
+
+entity "Documento" as Documento {
+    * id_documento : UUID <<PK>>
+    --
+    id_proyecto : UUID <<FK, NULL>>
+    id_oportunidad : UUID <<FK, NULL>>
+    tipo : VARCHAR
+    nombre_archivo : VARCHAR
+    ruta_archivo : VARCHAR
+    hash_archivo : VARCHAR
+    estado_procesamiento : VARCHAR
+    fecha_carga : TIMESTAMP
+}
+
+entity "DatoDocumento" as DatoDocumento {
+    * id_dato : UUID <<PK>>
+    --
+    id_documento : UUID <<FK, UNIQUE>>
+    numero_documento : VARCHAR
+    emisor : VARCHAR
+    fecha_emision : DATE
+    base_imponible : DECIMAL
+    impuestos : DECIMAL
+    total : DECIMAL
+    datos_extraidos : JSONB
+}
+
+entity "SolicitudProcesamiento" as Solicitud {
+    * id_solicitud : UUID <<PK>>
+    --
+    evento_externo_id : VARCHAR <<UNIQUE>>
+    tipo_evento : VARCHAR
+    origen : VARCHAR
+    estado : VARCHAR
+    fecha_recepcion : TIMESTAMP
+}
+
+entity "RegistroEjecucion" as Ejecucion {
+    * id_ejecucion : UUID <<PK>>
+    --
+    id_solicitud : UUID <<FK>>
+    numero_intento : INTEGER
+    estado : VARCHAR
+    mensaje_error : TEXT
+    fecha_inicio : TIMESTAMP
+    fecha_fin : TIMESTAMP
+}
+
+entity "Notificacion" as Notificacion {
+    * id_notificacion : UUID <<PK>>
+    --
+    id_oportunidad : UUID <<FK>>
+    canal : VARCHAR
+    destinatario : VARCHAR
+    estado : VARCHAR
+    fecha_creacion : TIMESTAMP
+}
+
+Contacto ||--o| Prospecto
+Contacto ||--o| Cliente
+Contacto ||--o{ Interaccion
+Contacto ||--o{ Oportunidad
+
+Solicitud |o--o| Oportunidad
+Solicitud ||--o{ Ejecucion
+
+Oportunidad ||--o| Proyecto
+Cliente ||--o{ Proyecto
+Proyecto ||--o{ Tarea
+
+Proyecto |o--o{ Documento
+Oportunidad |o--o{ Documento
+
+Documento ||--o| DatoDocumento
+Oportunidad ||--o{ Notificacion
+
+@enduml

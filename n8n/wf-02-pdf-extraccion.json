@@ -1,0 +1,512 @@
+{
+  "name": "wf-02-pdf-extraccion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/webhook/doc-pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        -688
+      ],
+      "id": "f72a01bb-a304-461b-bae0-adc4ffac28a2",
+      "name": "Webhook",
+      "webhookId": "3f99c1c1-268c-4361-beaa-e84b3468171c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "431a6733-eb55-49c1-9a98-9af72d5772b2",
+              "name": "FASTAPI_BASE_URL",
+              "value": "http://172.17.0.1:8000/api/v1",
+              "type": "string"
+            },
+            {
+              "id": "a16c7f3d-16e8-498a-ba89-647455c64750",
+              "name": "CORRELATION_ID",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c178750a-8bc6-44d3-8284-9d0cef13d980",
+              "name": "tipo_documento",
+              "value": "={{ $json.body?.tipo_documento || 'presupuesto' }}",
+              "type": "string"
+            },
+            {
+              "id": "40951569-58ac-4ec9-b3f7-696f65f508c3",
+              "name": "id_proyecto",
+              "value": "={{ $json.body?.id_proyecto || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9f577e2a-6b8f-4306-8553-c30aaefcf8d4",
+              "name": "clave_idempotencia",
+              "value": "={{ $json.body?.idempotency_key || 'pdf-' + $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        -592
+      ],
+      "id": "7da864e2-e8b3-413d-9252-66f9f7dd94c0",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.FASTAPI_BASE_URL }}/procesamientos/solicitudes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"evento_externo_id\": \"{{ $json.evento_externo_id }}\",\n  \"tipo_evento\": \"extraccion_pdf\",\n  \"origen\": \"n8n-wf-02\",\n  \"estado\": \"recibida\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        -528
+      ],
+      "id": "bef1d3b4-a7ab-466b-b54f-7986206d5dda",
+      "name": "Crear Solicitud"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/procesamientos/ejecuciones",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id_solicitud\": \"{{ $json.id_solicitud }}\",\n  \"numero_intento\": 1,\n  \"estado\": \"running\",\n  \"mensaje_error\": null,\n  \"fecha_fin\": null\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        288,
+        -288
+      ],
+      "id": "d010cece-ab99-450d-b094-4764ee32880c",
+      "name": "Crear Ejecucion"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/documentos/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id_proyecto\": {{ $('Preparar PDF').first().json.id_proyecto ? '\"' + $('Preparar PDF').first().json.id_proyecto + '\"' : 'null' }},\n  \"id_oportunidad\": {{ $('Preparar PDF').first().json.id_oportunidad ? '\"' + $('Preparar PDF').first().json.id_oportunidad + '\"' : 'null' }},\n  \"tipo\": \"{{ $('Preparar PDF').first().json.tipo_documento }}\",\n  \"nombre_archivo\": \"{{ $('Preparar PDF').first().json.nombre_archivo }}\",\n  \"ruta_archivo\": \"{{ $('Preparar PDF').first().json.ruta_archivo }}\",\n  \"hash_archivo\": \"{{ $('Preparar PDF').first().json.hash_archivo }}\",\n  \"estado_procesamiento\": \"procesando\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        -64
+      ],
+      "id": "b2bd5aec-83a3-4564-a973-45ca0e35ca8c",
+      "name": "Registrar Documento",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $input.item;\nconst input = item.json;\nconst body = input.body || input || {};\n\n// Obtener el archivo binario que llegó por form-data\nconst binaryKeys = Object.keys(item.binary || {});\nconst binKey = binaryKeys[0] || 'data';\nconst binObj = item.binary ? item.binary[binKey] : null;\n\nif (!binObj) {\n  throw new Error(\"No se recibió ningún archivo PDF (revisa Include Other Input Fields en Config).\");\n}\n\n// Obtener Buffer y convertir a Base64 para Gemini\nconst buffer = await this.helpers.getBinaryDataBuffer(0, binKey);\nconst base64Pdf = buffer.toString('base64');\n\nconst nombreArchivo = binObj.fileName || `documento_${Date.now()}.pdf`;\nconst mimeType = binObj.mimeType || 'application/pdf';\nconst execId = String(input.CORRELATION_ID || $execution.id);\n\nreturn {\n  json: {\n    FASTAPI_BASE_URL: input.FASTAPI_BASE_URL,\n    CORRELATION_ID: execId,\n    evento_externo_id: input.clave_idempotencia || body.idempotency_key || `pdf-${execId}`,\n    tipo_documento: input.tipo_documento || body.tipo_documento || \"presupuesto\",\n    id_proyecto: input.id_proyecto || body.id_proyecto || null,\n    id_oportunidad: body.id_oportunidad || null,\n    nombre_archivo: nombreArchivo,\n    ruta_archivo: `/uploads/n8n/${execId}_${nombreArchivo}`,\n    hash_archivo: `sha256-${execId}-${buffer.length}`,\n    mime_type: mimeType,\n    pdf_base64: base64Pdf\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -560
+      ],
+      "id": "c1c372db-26e2-4ea3-84f2-a527a4ba1b05",
+      "name": "Preparar PDF"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "TU_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"{{ $('Preparar PDF').first().json.mime_type }}\",\n            \"data\": \"{{ $('Preparar PDF').first().json.pdf_base64 }}\"\n          }\n        },\n        {\n          \"text\": \"Analiza este documento PDF (presupuesto o factura) y extrae los datos en formato JSON estricto con estas claves:\\n- tipo_documento (string: 'presupuesto' o 'factura')\\n- numero_documento (string o 'S/N')\\n- fecha_emision (string YYYY-MM-DD, usa '2026-12-28' si no aparece)\\n- emisor (string)\\n- receptor (string)\\n- moneda (string: 'EUR', 'USD', etc.)\\n- base_imponible (number, subtotal antes de impuestos)\\n- impuestos (number, monto de IVA/impuestos)\\n- total (number, monto total)\\n- items (array de objetos con: descripcion, cantidad, precio_unitario, subtotal)\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"temperature\": 0.1,\n    \"responseMimeType\": \"application/json\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        -208
+      ],
+      "id": "5b76ab3f-6b51-488a-bd92-aeca0ae3bbcf",
+      "name": "Extracción Multimodal con Gemini",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.item.json.candidates[0].content.parts[0].text;\nconst data = JSON.parse(rawText);\n\nconst base = Number(data.base_imponible) || 0;\nconst imp = Number(data.impuestos) || 0;\nconst total = Number(data.total) || 0;\nconst items = Array.isArray(data.items) ? data.items : [];\n\n// Validar coherencia matemática (tolerancia de 0.05 por redondeo)\nconst sumaItems = items.reduce((acc, it) => acc + (Number(it.subtotal) || 0), 0);\nconst diffTotal = Math.abs((base + imp) - total);\nconst diffItems = items.length > 0 && base > 0 ? Math.abs(sumaItems - base) : 0;\n\nconst faltanCriticos = !data.emisor || total <= 0 || !data.numero_documento;\nconst requiereRevision = faltanCriticos || diffTotal > 0.05 || diffItems > 0.5;\n\nreturn {\n  json: {\n    id_documento: $('Registrar Documento').first().json.id_documento,\n    id_ejecucion: $('Crear Ejecucion').first().json.id_ejecucion,\n    id_solicitud: $('Crear Solicitud').first().json.id_solicitud,\n    numero_documento: String(data.numero_documento || 'S/N'),\n    emisor: String(data.emisor || 'Desconocido'),\n    fecha_emision: String(data.fecha_emision || '2026-12-28'),\n    base_imponible: base,\n    impuestos: imp,\n    total: total,\n    requiere_revision: requiereRevision,\n    estado_documento: requiereRevision ? 'revision_manual' : 'procesado',\n    datos_extraidos: {\n      ...data,\n      validacion: {\n        requiere_revision: requiereRevision,\n        diff_total: diffTotal,\n        diff_items: diffItems,\n        confianza: requiereRevision ? 0.65 : 0.98\n      }\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -368
+      ],
+      "id": "79c02888-aa9e-4b41-bea1-1a9bcc52c188",
+      "name": "Validar Extraccion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/documentos/datos",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id_documento\": \"{{ $json.id_documento }}\",\n  \"numero_documento\": \"{{ $json.numero_documento }}\",\n  \"emisor\": \"{{ $json.emisor }}\",\n  \"fecha_emision\": \"{{ $json.fecha_emision }}\",\n  \"base_imponible\": {{ $json.base_imponible }},\n  \"impuestos\": {{ $json.impuestos }},\n  \"total\": {{ $json.total }},\n  \"datos_extraidos\": {{ JSON.stringify($json.datos_extraidos) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        -496
+      ],
+      "id": "d4b2530e-7149-404c-a818-0b7918ec0f16",
+      "name": "Guardar Datos",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/documentos/{{ $('Validar Extraccion').first().json.id_documento }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"estado_procesamiento\": \"{{ $('Validar Extraccion').first().json.estado_documento }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        -624
+      ],
+      "id": "68fc5eb5-7a69-47ab-8b00-d58e91371506",
+      "name": "Actualizar Documento",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/procesamientos/ejecuciones/{{ $('Validar Extraccion').first().json.id_ejecucion }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"estado\": \"completed\",\n  \"mensaje_error\": null,\n  \"fecha_fin\": \"{{ new Date().toISOString() }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1184,
+        -688
+      ],
+      "id": "0dd8d796-50f9-4824-9b3e-68cf2bf390c3",
+      "name": "Cerrar Ejecucion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  JSON.stringify({\n    status: \"ok\",\n    id_solicitud: $('Validar Extraccion').first().json.id_solicitud,\n    id_ejecucion: $('Validar Extraccion').first().json.id_ejecucion,\n    id_documento: $('Validar Extraccion').first().json.id_documento,\n    estado_documento: $('Validar Extraccion').first().json.estado_documento,\n    total: Number($('Validar Extraccion').first().json.total || 0),\n    requiere_revision: Boolean($('Validar Extraccion').first().json.requiere_revision)\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1680,
+        -656
+      ],
+      "id": "c0924f85-8623-4679-8225-2f9d08f54667",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/procesamientos/ejecuciones/{{ $('Crear Ejecucion').first().json.id_ejecucion }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"estado\": \"failed\",\n  \"mensaje_error\": \"{{ $json.message || 'Error en procesamiento de PDF' }}\",\n  \"fecha_fin\": \"{{ new Date().toISOString() }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1248,
+        -192
+      ],
+      "id": "f82ff59d-b660-47a6-9f87-ac7167c7499b",
+      "name": "Marcar Ejecucion Failed"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Preparar PDF').first().json.FASTAPI_BASE_URL }}/procesamientos/solicitudes/{{ $('Crear Solicitud').first().json.id_solicitud }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"estado\": \"error\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        -224
+      ],
+      "id": "7d9c93d2-7545-4391-90a1-ee41d5b9c1ce",
+      "name": "Marcar Solicitud Error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"id_solicitud\": \"{{ $('Crear Solicitud').first().json.id_solicitud }}\",\n  \"id_ejecucion\": \"{{ $('Crear Ejecucion').first().json.id_ejecucion }}\",\n  \"mensaje\": \"Fallo durante el procesamiento del PDF. La ejecución fue marcada como failed.\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1712,
+        -272
+      ],
+      "id": "bdf3f9bd-8837-47ad-b6da-a1dbc806e347",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Preparar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Solicitud": {
+      "main": [
+        [
+          {
+            "node": "Crear Ejecucion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Ejecucion": {
+      "main": [
+        [
+          {
+            "node": "Registrar Documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar PDF": {
+      "main": [
+        [
+          {
+            "node": "Crear Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Documento": {
+      "main": [
+        [
+          {
+            "node": "Extracción Multimodal con Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extracción Multimodal con Gemini": {
+      "main": [
+        [
+          {
+            "node": "Validar Extraccion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Extraccion": {
+      "main": [
+        [
+          {
+            "node": "Guardar Datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Datos": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Documento": {
+      "main": [
+        [
+          {
+            "node": "Cerrar Ejecucion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cerrar Ejecucion": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar Ejecucion Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Ejecucion Failed": {
+      "main": [
+        [
+          {
+            "node": "Marcar Solicitud Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Solicitud Error": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "PvCQjLlNPPAhluZv",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "a774c3f6-29f1-42c5-b57d-4cf8ca054006",
+  "meta": {
+    "instanceId": "295606a9e9f684baaa66dc60b9cf21ce5a781676934189f4ba9ced1f159815b7"
+  },
+  "nodeGroups": [],
+  "id": "NcL8QVv7hQcBDnjl",
+  "tags": []
+}

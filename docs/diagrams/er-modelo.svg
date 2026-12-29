@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" data-diagram-type="CLASS" height="1320px" preserveAspectRatio="none" style="width:1236px;height:1320px;background:#FFFFFF;" version="1.1" viewBox="0 0 1236 1320" width="1236px" zoomAndPan="magnify">
+    <title>AI Automation LyN - Modelo Entidad Relacion</title>
+    <defs/>
+    <g>
+        <g class="title" data-source-line="2">
+            <text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="317.7988" x="452.1813" y="24.9659">AI Automation LyN - Modelo Entidad Relacion</text>
+        </g>
+        <!--class Contacto-->
+        <g class="entity" data-entity="Contacto" data-source-line="9" data-uid="ent0002" id="entity_Contacto">
+            <rect fill="#F1F1F1" height="140.4075" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="195.6933" x="471" y="56.5679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="59.1218" x="539.2858" y="76.5339">Contacto</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="472" x2="665.6933" y1="85.6358" y2="85.6358"/>
+            <ellipse cx="482" cy="100.6698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156.9254" x="491" y="104.6018">id_contacto : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="472" x2="665.6933" y1="112.7038" y2="112.7038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="126.4615" x="477" y="131.6697">nombre : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="128.8275" x="477" y="150.7376">telefono : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="110.0256" x="477" y="169.8055">email : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="183.6933" x="477" y="188.8734">fecha_registro : TIMESTAMP</text>
+        </g>
+        <!--class Prospecto-->
+        <g class="entity" data-entity="Prospecto" data-source-line="18" data-uid="ent0003" id="entity_Prospecto">
+            <rect fill="#F1F1F1" height="121.3396" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="229.6852" x="7" y="323.5679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="66.1778" x="88.7537" y="343.5339">Prospecto</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="235.6852" y1="352.6358" y2="352.6358"/>
+            <ellipse cx="18" cy="367.6698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="166.2494" x="27" y="371.6018">id_prospecto : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="8" x2="235.6852" y1="379.7038" y2="379.7038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6852" x="13" y="398.6697">id_contacto : UUID «FK, UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156.1554" x="13" y="417.7376">fecha_alta : TIMESTAMP</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="13" y="436.8055">estado : VARCHAR</text>
+        </g>
+        <!--class Cliente-->
+        <g class="entity" data-entity="Cliente" data-source-line="26" data-uid="ent0004" id="entity_Cliente">
+            <rect fill="#F1F1F1" height="121.3396" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="229.6852" x="272" y="323.5679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="45.5698" x="364.0577" y="343.5339">Cliente</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="273" x2="500.6852" y1="352.6358" y2="352.6358"/>
+            <ellipse cx="283" cy="367.6698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="143.3734" x="292" y="371.6018">id_cliente : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="273" x2="500.6852" y1="379.7038" y2="379.7038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6852" x="278" y="398.6697">id_contacto : UUID «FK, UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156.1554" x="278" y="417.7376">fecha_alta : TIMESTAMP</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="278" y="436.8055">estado : VARCHAR</text>
+        </g>
+        <!--class Oportunidad-->
+        <g class="entity" data-entity="Oportunidad" data-source-line="34" data-uid="ent0005" id="entity_Oportunidad">
+            <rect fill="#F1F1F1" height="235.7471" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="234.1512" x="772" y="266.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="150.7234" x="813.7139" y="286.0339">OportunidadComercial</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="773" x2="1005.1512" y1="295.1358" y2="295.1358"/>
+            <ellipse cx="783" cy="310.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.3073" x="792" y="314.1018">id_oportunidad : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="773" x2="1005.1512" y1="322.2038" y2="322.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="155.7214" x="778" y="341.1697">id_contacto : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="215.7392" x="778" y="360.2376">id_solicitud : UUID «FK, UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117.9775" x="778" y="379.3055">descripcion : TEXT</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="159.6134" x="778" y="398.3734">tipo_reforma : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="222.1512" x="778" y="417.4414">presupuesto_estimado : DECIMAL</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="143.5974" x="778" y="436.5093">puntuacion : INTEGER</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="134.9035" x="778" y="455.5772">prioridad : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="778" y="474.6451">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="187.4873" x="778" y="493.713">fecha_creacion : TIMESTAMP</text>
+        </g>
+        <!--class Interaccion-->
+        <g class="entity" data-entity="Interaccion" data-source-line="48" data-uid="ent0006" id="entity_Interaccion">
+            <rect fill="#F1F1F1" height="140.4075" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="198.9553" x="537.5" y="314.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="74.1577" x="599.8988" y="334.0339">Interaccion</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="538.5" x2="735.4553" y1="343.1358" y2="343.1358"/>
+            <ellipse cx="548.5" cy="358.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="172.9553" x="557.5" y="362.1018">id_interaccion : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="538.5" x2="735.4553" y1="370.2038" y2="370.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="155.7214" x="543.5" y="389.1697">id_contacto : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108.6536" x="543.5" y="408.2376">canal : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98.2936" x="543.5" y="427.3055">mensaje : TEXT</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="125.5655" x="543.5" y="446.3734">fecha : TIMESTAMP</text>
+        </g>
+        <!--class Proyecto-->
+        <g class="entity" data-entity="Proyecto" data-source-line="57" data-uid="ent0007" id="entity_Proyecto">
+            <rect fill="#F1F1F1" height="197.6113" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="255.0671" x="474.5" y="562.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="58.0018" x="573.0327" y="582.0339">Proyecto</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="475.5" x2="728.5671" y1="591.1358" y2="591.1358"/>
+            <ellipse cx="485.5" cy="606.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="158.0734" x="494.5" y="610.1018">id_proyecto : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="475.5" x2="728.5671" y1="618.2038" y2="618.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="142.1694" x="480.5" y="637.1697">id_cliente : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="243.0671" x="480.5" y="656.2376">id_oportunidad : UUID «FK, UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="126.4615" x="480.5" y="675.3055">nombre : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117.9775" x="480.5" y="694.3734">descripcion : TEXT</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="480.5" y="713.4414">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="122.5975" x="480.5" y="732.5093">fecha_inicio : DATE</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="104.9996" x="480.5" y="751.5772">fecha_fin : DATE</text>
+        </g>
+        <!--class Tarea-->
+        <g class="entity" data-entity="Tarea" data-source-line="69" data-uid="ent0008" id="entity_Tarea">
+            <rect fill="#F1F1F1" height="159.4754" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="168.8694" x="489.5" y="849.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="95.1716" x="526.3489" y="869.0339">TareaProyecto</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="490.5" x2="657.3694" y1="878.1358" y2="878.1358"/>
+            <ellipse cx="500.5" cy="893.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="134.3715" x="509.5" y="897.1018">id_tarea : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="490.5" x2="657.3694" y1="905.2038" y2="905.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156.8694" x="495.5" y="924.1697">id_proyecto : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108.4156" x="495.5" y="943.2376">titulo : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117.9775" x="495.5" y="962.3055">descripcion : TEXT</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="495.5" y="981.3734">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="124.7955" x="495.5" y="1000.4414">fecha_limite : DATE</text>
+        </g>
+        <!--class Documento-->
+        <g class="entity" data-entity="Documento" data-source-line="79" data-uid="ent0009" id="entity_Documento">
+            <rect fill="#F1F1F1" height="216.6792" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="236.0412" x="694" y="820.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77.2237" x="773.4087" y="840.0339">Documento</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="695" x2="929.0412" y1="849.1358" y2="849.1358"/>
+            <ellipse cx="705" cy="864.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="175.5453" x="714" y="868.1018">id_documento : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="695" x2="929.0412" y1="876.2038" y2="876.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="199.8072" x="700" y="895.1697">id_proyecto : UUID «FK, NULL»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="224.0412" x="700" y="914.2376">id_oportunidad : UUID «FK, NULL»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="99.7076" x="700" y="933.3055">tipo : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="180.8793" x="700" y="952.3734">nombre_archivo : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="155.7214" x="700" y="971.4414">ruta_archivo : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="160.2434" x="700" y="990.5093">hash_archivo : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="223.5791" x="700" y="1009.5772">estado_procesamiento : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168.6013" x="700" y="1028.6451">fecha_carga : TIMESTAMP</text>
+        </g>
+        <!--class DatoDocumento-->
+        <g class="entity" data-entity="DatoDocumento" data-source-line="92" data-uid="ent0010" id="entity_DatoDocumento">
+            <rect fill="#F1F1F1" height="216.6792" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="248.3051" x="688" y="1097.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108.8216" x="757.7418" y="1117.0339">DatoDocumento</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="689" x2="935.3051" y1="1126.1358" y2="1126.1358"/>
+            <ellipse cx="699" cy="1141.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="129.9195" x="708" y="1145.1018">id_dato : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="689" x2="935.3051" y1="1153.2038" y2="1153.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="236.3051" x="694" y="1172.1697">id_documento : UUID «FK, UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="208.3332" x="694" y="1191.2376">numero_documento : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="119.5175" x="694" y="1210.3055">emisor : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="139.9574" x="694" y="1229.3734">fecha_emision : DATE</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="175.0553" x="694" y="1248.4414">base_imponible : DECIMAL</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="140.4055" x="694" y="1267.5093">impuestos : DECIMAL</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="101.6536" x="694" y="1286.5772">total : DECIMAL</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="157.5134" x="694" y="1305.6451">datos_extraidos : JSONB</text>
+        </g>
+        <!--class Solicitud-->
+        <g class="entity" data-entity="Solicitud" data-source-line="105" data-uid="ent0011" id="entity_Solicitud">
+            <rect fill="#F1F1F1" height="159.4754" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="279.3149" x="816.5" y="47.0679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="154.6994" x="878.8078" y="67.0339">SolicitudProcesamiento</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="817.5" x2="1094.8149" y1="76.1358" y2="76.1358"/>
+            <ellipse cx="827.5" cy="91.1698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="154.9794" x="836.5" y="95.1018">id_solicitud : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="817.5" x2="1094.8149" y1="103.2038" y2="103.2038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="267.3149" x="822.5" y="122.1697">evento_externo_id : VARCHAR «UNIQUE»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="151.0034" x="822.5" y="141.2376">tipo_evento : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="116.9835" x="822.5" y="160.3055">origen : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="822.5" y="179.3734">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="196.1392" x="822.5" y="198.4414">fecha_recepcion : TIMESTAMP</text>
+        </g>
+        <!--class Ejecucion-->
+        <g class="entity" data-entity="Ejecucion" data-source-line="115" data-uid="ent0012" id="entity_Ejecucion">
+            <rect fill="#F1F1F1" height="178.5433" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="188.1614" x="1041" y="294.5679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="116.9555" x="1076.6029" y="314.5339">RegistroEjecucion</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="1042" x2="1228.1614" y1="323.6358" y2="323.6358"/>
+            <ellipse cx="1052" cy="338.6698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="162.1614" x="1061" y="342.6018">id_ejecucion : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="1042" x2="1228.1614" y1="350.7038" y2="350.7038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="153.7754" x="1047" y="369.6697">id_solicitud : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="174.8173" x="1047" y="388.7376">numero_intento : INTEGER</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="1047" y="407.8055">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="138.2215" x="1047" y="426.8734">mensaje_error : TEXT</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="166.4593" x="1047" y="445.9414">fecha_inicio : TIMESTAMP</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="148.8614" x="1047" y="465.0093">fecha_fin : TIMESTAMP</text>
+        </g>
+        <!--class Notificacion-->
+        <g class="entity" data-entity="Notificacion" data-source-line="126" data-uid="ent0013" id="entity_Notificacion">
+            <rect fill="#F1F1F1" height="159.4754" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="202.1753" x="865" y="581.5679"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="78.2317" x="926.9718" y="601.5339">Notificacion</text>
+            <line style="stroke:#181818;stroke-width:0.5;" x1="866" x2="1066.1753" y1="610.6358" y2="610.6358"/>
+            <ellipse cx="876" cy="625.6698" fill="#000000" rx="3" ry="3" style="stroke:#000000;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="176.1753" x="885" y="629.6018">id_notificacion : UUID «PK»</text>
+            <line style="stroke:#181818;stroke-width:1;" x1="866" x2="1066.1753" y1="637.7038" y2="637.7038"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="181.1033" x="871" y="656.6697">id_oportunidad : UUID «FK»</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="108.6536" x="871" y="675.7376">canal : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="153.1174" x="871" y="694.8055">destinatario : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118.5515" x="871" y="713.8734">estado : VARCHAR</text>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="187.4873" x="871" y="732.9414">fecha_creacion : TIMESTAMP</text>
+        </g>
+        <!--link Contacto to Prospecto-->
+        <g class="link" data-entity-1="Contacto" data-entity-2="Prospecto" data-source-line="136" data-uid="lnk14" id="link_Contacto_Prospecto">
+            <path codeLine="136" d="M462.9,127.0679 C331.32,127.0679 122,127.0679 122,127.0679 C122,127.0679 122,232.5079 122,308.4879" fill="none" id="Contacto-Prospecto" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="466.9" x2="466.9" y1="123.0679" y2="131.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="463.9" x2="463.9" y1="123.0679" y2="131.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="462.9" x2="470.9" y1="127.0679" y2="127.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="122" x2="122" y1="312.4879" y2="323.4879"/>
+            <ellipse cx="122" cy="312.4879" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="126" x2="118" y1="319.4879" y2="319.4879"/>
+        </g>
+        <!--link Contacto to Cliente-->
+        <g class="link" data-entity-1="Contacto" data-entity-2="Cliente" data-source-line="137" data-uid="lnk15" id="link_Contacto_Cliente">
+            <path codeLine="137" d="M486.5,204.5879 C486.5,244.2079 486.5,270.2579 486.5,308.2579" fill="none" id="Contacto-Cliente" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="482.5" x2="490.5" y1="200.5879" y2="200.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="482.5" x2="490.5" y1="203.5879" y2="203.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="486.5" x2="486.5" y1="204.5879" y2="196.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="486.5" x2="486.5" y1="312.2579" y2="323.2579"/>
+            <ellipse cx="486.5" cy="312.2579" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="490.5" x2="482.5" y1="319.2579" y2="319.2579"/>
+        </g>
+        <!--link Contacto to Interaccion-->
+        <g class="link" data-entity-1="Contacto" data-entity-2="Interaccion" data-source-line="138" data-uid="lnk16" id="link_Contacto_Interaccion">
+            <path codeLine="138" d="M580.67,204.5879 C580.67,241.0779 580.67,259.5779 580.67,296.0579" fill="none" id="Contacto-Interaccion" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="576.67" x2="584.67" y1="200.5879" y2="200.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="576.67" x2="584.67" y1="203.5879" y2="203.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="580.67" x2="580.67" y1="204.5879" y2="196.5879"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="580.67" x2="586.67" y1="306.0579" y2="314.0579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="580.67" x2="574.67" y1="306.0579" y2="314.0579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="580.67" x2="580.67" y1="306.0579" y2="314.0579"/>
+            <ellipse cx="580.67" cy="300.0579" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Contacto to Oportunidad-->
+        <g class="link" data-entity-1="Contacto" data-entity-2="Oportunidad" data-source-line="139" data-uid="lnk17" id="link_Contacto_Oportunidad">
+            <path codeLine="139" d="M623.83,204.8579 C623.83,249.1679 623.83,290.0679 623.83,290.0679 C623.83,290.0679 682.89,290.0679 753.92,290.0679" fill="none" id="Contacto-Oportunidad" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="619.83" x2="627.83" y1="200.8579" y2="200.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="619.83" x2="627.83" y1="203.8579" y2="203.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="623.83" x2="623.83" y1="204.8579" y2="196.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="763.92" x2="771.92" y1="290.0679" y2="284.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="763.92" x2="771.92" y1="290.0679" y2="296.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="763.92" x2="771.92" y1="290.0679" y2="290.0679"/>
+            <ellipse cx="757.92" cy="290.0679" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Solicitud to Oportunidad-->
+        <g class="link" data-entity-1="Solicitud" data-entity-2="Oportunidad" data-source-line="141" data-uid="lnk18" id="link_Solicitud_Oportunidad">
+            <path codeLine="141" d="M911.25,221.2779 C911.25,240.1879 911.25,230.7479 911.25,250.9679" fill="none" id="Solicitud-Oportunidad" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="911.25" x2="911.25" y1="217.2779" y2="206.2779"/>
+            <ellipse cx="911.25" cy="217.2779" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="907.25" x2="915.25" y1="210.2779" y2="210.2779"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="911.25" x2="911.25" y1="254.9679" y2="265.9679"/>
+            <ellipse cx="911.25" cy="254.9679" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="915.25" x2="907.25" y1="261.9679" y2="261.9679"/>
+        </g>
+        <!--link Solicitud to Ejecucion-->
+        <g class="link" data-entity-1="Solicitud" data-entity-2="Ejecucion" data-source-line="142" data-uid="lnk19" id="link_Solicitud_Ejecucion">
+            <path codeLine="142" d="M1068.25,214.2779 C1068.25,242.1979 1068.25,247.7279 1068.25,276.4079" fill="none" id="Solicitud-Ejecucion" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1064.25" x2="1072.25" y1="210.2779" y2="210.2779"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1064.25" x2="1072.25" y1="213.2779" y2="213.2779"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1068.25" x2="1068.25" y1="214.2779" y2="206.2779"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1068.25" x2="1074.25" y1="286.4079" y2="294.4079"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1068.25" x2="1062.25" y1="286.4079" y2="294.4079"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="1068.25" x2="1068.25" y1="286.4079" y2="294.4079"/>
+            <ellipse cx="1068.25" cy="280.4079" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Oportunidad to Proyecto-->
+        <g class="link" data-entity-1="Oportunidad" data-entity-2="Proyecto" data-source-line="144" data-uid="lnk20" id="link_Oportunidad_Proyecto">
+            <path codeLine="144" d="M803,510.3279 C803,547.9879 803,572.0679 803,572.0679 C803,572.0679 784.35,572.0679 744.58,572.0679" fill="none" id="Oportunidad-Proyecto" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="799" x2="807" y1="506.3279" y2="506.3279"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="799" x2="807" y1="509.3279" y2="509.3279"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="803" x2="803" y1="510.3279" y2="502.3279"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="740.58" x2="729.58" y1="572.0679" y2="572.0679"/>
+            <ellipse cx="740.58" cy="572.0679" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="733.58" x2="733.58" y1="576.0679" y2="568.0679"/>
+        </g>
+        <!--link Cliente to Proyecto-->
+        <g class="link" data-entity-1="Cliente" data-entity-2="Proyecto" data-source-line="145" data-uid="lnk21" id="link_Cliente_Proyecto">
+            <path codeLine="145" d="M488.25,452.8579 C488.25,487.1779 488.25,504.9079 488.25,544.0479" fill="none" id="Cliente-Proyecto" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="484.25" x2="492.25" y1="448.8579" y2="448.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="484.25" x2="492.25" y1="451.8579" y2="451.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="488.25" x2="488.25" y1="452.8579" y2="444.8579"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="488.25" x2="494.25" y1="554.0479" y2="562.0479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="488.25" x2="482.25" y1="554.0479" y2="562.0479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="488.25" x2="488.25" y1="554.0479" y2="562.0479"/>
+            <ellipse cx="488.25" cy="548.0479" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Proyecto to Tarea-->
+        <g class="link" data-entity-1="Proyecto" data-entity-2="Tarea" data-source-line="146" data-uid="lnk22" id="link_Proyecto_Tarea">
+            <path codeLine="146" d="M574,768.2979 C574,797.4379 574,802.9279 574,830.6979" fill="none" id="Proyecto-Tarea" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="570" x2="578" y1="764.2979" y2="764.2979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="570" x2="578" y1="767.2979" y2="767.2979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="574" x2="574" y1="768.2979" y2="760.2979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="574" x2="580" y1="840.6979" y2="848.6979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="574" x2="568" y1="840.6979" y2="848.6979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="574" x2="574" y1="840.6979" y2="848.6979"/>
+            <ellipse cx="574" cy="834.6979" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Proyecto to Documento-->
+        <g class="link" data-entity-1="Proyecto" data-entity-2="Documento" data-source-line="148" data-uid="lnk23" id="link_Proyecto_Documento">
+            <path codeLine="148" d="M711.75,775.2979 C711.75,794.7679 711.75,782.2979 711.75,802.0679" fill="none" id="Proyecto-Documento" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="711.75" x2="711.75" y1="771.2979" y2="760.2979"/>
+            <ellipse cx="711.75" cy="771.2979" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="707.75" x2="715.75" y1="764.2979" y2="764.2979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="711.75" x2="717.75" y1="812.0679" y2="820.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="711.75" x2="705.75" y1="812.0679" y2="820.0679"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="711.75" x2="711.75" y1="812.0679" y2="820.0679"/>
+            <ellipse cx="711.75" cy="806.0679" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Oportunidad to Documento-->
+        <g class="link" data-entity-1="Oportunidad" data-entity-2="Documento" data-source-line="149" data-uid="lnk24" id="link_Oportunidad_Documento">
+            <path codeLine="149" d="M834,517.2179 C834,611.6779 834,710.0379 834,801.9079" fill="none" id="Oportunidad-Documento" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="834" x2="834" y1="513.2179" y2="502.2179"/>
+            <ellipse cx="834" cy="513.2179" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="830" x2="838" y1="506.2179" y2="506.2179"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="834" x2="840" y1="811.9079" y2="819.9079"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="834" x2="828" y1="811.9079" y2="819.9079"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="834" x2="834" y1="811.9079" y2="819.9079"/>
+            <ellipse cx="834" cy="805.9079" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--link Documento to DatoDocumento-->
+        <g class="link" data-entity-1="Documento" data-entity-2="DatoDocumento" data-source-line="151" data-uid="lnk25" id="link_Documento_DatoDocumento">
+            <path codeLine="151" d="M812,1045.2479 C812,1064.8079 812,1062.1879 812,1081.7479" fill="none" id="Documento-DatoDocumento" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="808" x2="816" y1="1041.2479" y2="1041.2479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="808" x2="816" y1="1044.2479" y2="1044.2479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="812" x2="812" y1="1045.2479" y2="1037.2479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="812" x2="812" y1="1085.7479" y2="1096.7479"/>
+            <ellipse cx="812" cy="1085.7479" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="816" x2="808" y1="1092.7479" y2="1092.7479"/>
+        </g>
+        <!--link Oportunidad to Notificacion-->
+        <g class="link" data-entity-1="Oportunidad" data-entity-2="Notificacion" data-source-line="152" data-uid="lnk26" id="link_Oportunidad_Notificacion">
+            <path codeLine="152" d="M935.5,510.3479 C935.5,536.9579 935.5,538.5979 935.5,563.1979" fill="none" id="Oportunidad-Notificacion" style="stroke:#181818;stroke-width:1;"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="931.5" x2="939.5" y1="506.3479" y2="506.3479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="931.5" x2="939.5" y1="509.3479" y2="509.3479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="935.5" x2="935.5" y1="510.3479" y2="502.3479"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="935.5" x2="941.5" y1="573.1979" y2="581.1979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="935.5" x2="929.5" y1="573.1979" y2="581.1979"/>
+            <line style="stroke:#181818;stroke-width:1;" x1="935.5" x2="935.5" y1="573.1979" y2="581.1979"/>
+            <ellipse cx="935.5" cy="567.1979" fill="none" rx="4" ry="4" style="stroke:#181818;stroke-width:1;"/>
+        </g>
+        <!--SRC=[nLPDazeu4BtxLwXoJ8K_a9fA5SiuksncoEmCfFP6zSWDT6AhNPAS3JMJ_nvPDgPj3FawB0V0hoMvtzDJjppv7DLqhgQLvm8yiL4t-uMQg5lEC6UL6ayPPEeUSz0XcYGxob1fiZh7n7qYKuA5GkLaqEzBL6pzZaN0xI3Z_yXirGPo9wUKe3_15X_yFgHWKNimsx1cWk6LVgzUpDXuq9vVA73gyA2U4XK-BnLbQtt0NglLQdwjhgxkthrv4-EJIVmnN3nQ3F4Fq_lPNzFx27hCSSE61p0MGFa0sw3UmThYbfotzOJb_3PzM4vlxvAlnqJlBBiI3vbsJpBLiWFFvZfAwEsxLsgrcF-pIjl1JKQGU-Xb4mau7wGM34IAivp2NsoaRFxtb6oX_oUvzsKmJMLgdysuGAi9yfYf2CXiMS0_ct4xA4GTvwJ9Lza5GXawRQciZLypIlzTDWwYaeChDcmB63YcjEYgiWfqUHs-g6XONwUp-UtqfXbI6Lz1k-PyiKp_J0zpYMtBgkVCeNP7hRN5mqgZrfo7NRMWwo5HKV4i5IK1_wAY6WmCZq-1ni57bDB5j2ySfBqyH_kHOxJ__YaQcbdk-gXtJlPzj6wSCSE5tI4J71QtVxfC1RuXSm05-oM4pUn94179tqVW4lbJXJhsuIrLphzDAgU2ehh3_AzPLs77szox9vb_re4_o-6LMgnkRdvW7yMm-fWEA3GRkmQhT_Hv6BILXpEX7RZTcL0ZLPsqHWS5jVH6pYhOxLdhNuFdWO0IwOa8tz5lHELJXuSHbdj3-ysG7DjH6dMeSKldwaTmkAQYP4EFEGxANS1ZENG3tBEF1KDYDJMtnY_U0cLnnjyFxnT_IA4U3cNxJWeU5Uj2KgsHCZ-K33_NIzIlHMjuJQB-Xj4zsMBbRyOFn0cLUulcnojtkF1WUQbqtxUtZlGZwgehuDsJv8WTUCaMemslRuUw3pJKP5yQPT7MzZLQ6utIh_37qjU_1iZwDyfwmPusfA4ZB079sKZy4kqpbU92syhgncqW55lYts_5tStr-NaouUVZ_V0aqbxC1lYJRDedCN55IfBZ0NZckAACYc0pjRDIaiYBrZ7DVPDbsqxRMHtUzUSs49jL8c2ES5V2-YyP1fDZgMiJwDM_qmoVUiv8lW40]-->
+    </g>
+</svg>
